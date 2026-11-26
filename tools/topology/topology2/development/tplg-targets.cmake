@@ -481,6 +481,13 @@ PREPROCESS_PLUGINS=nhlt,NHLT_BIN=nhlt-sof-ptl-rt721-4ch-echoref.bin,DMIC0_ENHANC
 EFX_DMIC0_TDFB_PARAMS=line4_pass,EFX_DMIC0_DRC_PARAMS=dmic_default,\
 DEEPBUFFER_FW_DMA_MS=10,DEEP_BUF_SPK=true,SDW_JACK_ECHO_REF=true,SDW_SPK_ECHO_REF=true,SDW_ECHO_REF_DAI=true"
 
+# RT713 headset on link 3 and RT1320 amplifiers on links 1 and 2 with mono
+# 16 kHz WebRTC AEC of the SoundWire DMIC against the speaker echo reference
+"cavs-sdw\;sof-ptl-rt713-l3-rt1320-l12-aec\;PLATFORM=ptl,SDW_DMIC=1,NUM_SDW_AMP_LINKS=2,\
+SDW_AMP_FEEDBACK=false,SDW_SPK_STREAM=Playback-SmartAmp,SDW_DMIC_STREAM=Capture-SmartMic,\
+SDW_JACK_OUT_STREAM=Playback-SimpleJack,SDW_JACK_IN_STREAM=Capture-SimpleJack,\
+SDW_SPK_ECHO_REF=true,SDW_ECHO_REF_DAI=true,SDW_SPK_AEC_CAPTURE_PCM=true"
+
 # RT721 eval board with PCH-DMIC, sof_sdw_quirk_table with SOC_SDW_PCH_DMIC
 # Enable echo reference capture from jack and speaker output
 # Enable SSP2 BT
@@ -570,5 +577,24 @@ COMPRESSED_1=false,COMPRESSED_2=true"
 SDW_AMP_FEEDBACK=false,SDW_SPK_STREAM=Playback-SmartAmp,SDW_DMIC_STREAM=Capture-SmartMic,\
 SDW_JACK_OUT_STREAM=Playback-SimpleJack,SDW_JACK_IN_STREAM=Capture-SimpleJack,\
 SDW_DMIC_WOV_SINGLE=true,SDW_DMIC_WOV_MWW_MODEL=hi_intel"
+
+# Same SoundWire WoV with WebRTC AEC of the SDW DMIC against the speaker echo
+# reference before the KPB
+"cavs-sdw\;sof-ptl-rt713-l3-rt1320-l12-wov-aec\;PLATFORM=ptl,SDW_DMIC=1,NUM_SDW_AMP_LINKS=2,\
+SDW_AMP_FEEDBACK=false,SDW_SPK_STREAM=Playback-SmartAmp,SDW_DMIC_STREAM=Capture-SmartMic,\
+SDW_JACK_OUT_STREAM=Playback-SimpleJack,SDW_JACK_IN_STREAM=Capture-SimpleJack,\
+SDW_DMIC_WOV_SINGLE=true,SDW_SPK_ECHO_REF=true,SDW_ECHO_REF_DAI=true,SDW_DMIC_WOV_AEC=true"
+
+# PTL rt721 WoV + AEC
+"cavs-sdw\;sof-ptl-rt721-wov-aec\;PLATFORM=ptl,SDW_DMIC=1,NUM_SDW_AMP_LINKS=1,\
+SDW_AMP_FEEDBACK=false,SDW_SPK_STREAM=Playback-SmartAmp,SDW_DMIC_STREAM=Capture-SmartMic,\
+SDW_JACK_OUT_STREAM=Playback-SimpleJack,SDW_JACK_IN_STREAM=Capture-SimpleJack,\
+SDW_DMIC_WOV_SINGLE=true,SDW_SPK_ECHO_REF=true,SDW_ECHO_REF_DAI=true,SDW_DMIC_WOV_AEC=true"
+
+# NVL rt721 WoV + AEC
+"cavs-sdw\;sof-nvl-rt721-wov-aec\;PLATFORM=nvl,SDW_DMIC=1,NUM_SDW_AMP_LINKS=1,\
+SDW_AMP_FEEDBACK=false,SDW_SPK_STREAM=Playback-SmartAmp,SDW_DMIC_STREAM=Capture-SmartMic,\
+SDW_JACK_OUT_STREAM=Playback-SimpleJack,SDW_JACK_IN_STREAM=Capture-SimpleJack,\
+SDW_DMIC_WOV_SINGLE=true,SDW_SPK_ECHO_REF=true,SDW_ECHO_REF_DAI=true,SDW_DMIC_WOV_AEC=true"
 
 )
