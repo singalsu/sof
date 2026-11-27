@@ -75,17 +75,22 @@ config WEBRTC_AEC_FILTER_LEN_MS
 	  Valid values: 32, 64, 128.
 
 config WEBRTC_AEC_DELAY_MS
-	int "Float AEC reported echo path delay in ms"
-	range 0 15
-	default 0
-	depends on WEBRTC_AEC_BACKEND_FLOAT
+	int "Nominal echo path / soundcard buffer delay in ms"
+	range 0 15 if WEBRTC_AEC_BACKEND_FLOAT
+	range 0 500
+	default 0 if WEBRTC_AEC_BACKEND_FLOAT
+	default 20
 	help
-	  Delay from a reference sample entering the AEC to its echo
-	  appearing in the microphone input of the AEC, for the shortest
-	  (direct) acoustic path. The linear filter covers this delay plus
-	  48 ms, so a value larger than the real delay makes the echo
-	  non-causal and prevents cancellation. Use the "delay median"
-	  trace to tune it.
+	  Nominal delay in milliseconds between echo reference playback and
+	  microphone capture. Used by AECm/Float AEC (msInSndCardBuf) and by
+	  AEC3 when WEBRTC_AEC_AEC3_EXTERNAL_DELAY_EST is enabled.
+
+	  For the Float AEC this is the delay from a reference sample
+	  entering the AEC to its echo appearing in the microphone input of
+	  the AEC, for the shortest (direct) acoustic path. The linear
+	  filter covers this delay plus 48 ms, so a value larger than the
+	  real delay makes the echo non-causal and prevents cancellation.
+	  Use the "delay median" trace to tune it.
 
 config WEBRTC_AEC_REF_GAIN
 	int "Float AEC echo reference linear gain"
@@ -162,5 +167,14 @@ config WEBRTC_AEC_STEREO_DOWNMIX_REF
 	  single mono reference channel before feeding the AEC backend,
 	  halving adaptive filter convolution load at the cost of stereo
 	  spatial echo modeling.
+
+config WEBRTC_AEC_DELAY_AGNOSTIC
+	bool "Enable delay-agnostic mode in Classic Float AEC"
+	default n
+	depends on WEBRTC_AEC_BACKEND_FLOAT
+	help
+	  Enable signal-based delay estimation and extended filter mode in
+	  Classic Float AEC so larger or varying echo delays converge without
+	  an exact msInSndCardBuf hint.
 
 endif # COMP_WEBRTC_AEC
