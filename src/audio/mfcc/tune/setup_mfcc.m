@@ -21,12 +21,12 @@ function setup_mfcc()
 	export_mfcc_setup(gen_cfg, setup);
 
 	% Blob for mel spectrogram data
-	setup = get_mel_spectrogram_config();
+	setup = get_whisper_mel_config();
 	setup.tplg_fn = 'mel80.conf';
 	export_mfcc_setup(gen_cfg, setup);
 
 	% Blob for mel spectrogram with compress PCM output
-	setup = get_mel_spectrogram_config();
+	setup = get_whisper_mel_config();
 	setup.compress_output = true;
 	setup.tplg_fn = 'mel80_compress.conf';
 	export_mfcc_setup(gen_cfg, setup);
@@ -93,11 +93,13 @@ function setup_mfcc()
 	export_mfcc_setup(gen_cfg, setup);
 
 	% Blob for mel spectrogram with compress PCM output and DTX
-	setup = get_mel_spectrogram_config();
+	setup = get_whisper_mel_config();
 	setup.compress_output = true;
 	setup.enable_dtx = true;
 	setup.dtx_trailing_silence_hops = 20;
 	setup.dtx_silence_hops_interval = 500;
+	setup.comment = ['enable_vad=1 enable_dtx=1 update_controls=1: VAD flag for speech\n' ...
+			 '# segmenting in the host ASR, DTX suppresses silence hops.'];
 	setup.tplg_fn = 'mel80_compress_dtx.conf';
 	export_mfcc_setup(gen_cfg, setup);
 
@@ -228,6 +230,21 @@ function cfg = get_mfcc_default_config()
 	cfg.agc_floor = 0; % 0 = default -2.0
 	cfg.agc_release = 0; % Q9.23 per hop, 0 = default 4194
 	cfg.agc_release_speech = 0; % Q9.23 per hop, 0 = default 419
+end
+
+function cfg = get_whisper_mel_config()
+	% Whisper log Mel spectrogram: log10 of Mel power, clamp to the peak
+	% minus 8.0 (80 dB), then (x + 4.0) * 0.25. The clamp also keeps the
+	% VAD noise floor from following deep dips of noise in the narrow low
+	% Mel bands, so the VAD threshold 0.2 is 8 dB above the floor.
+	cfg = get_mel_spectrogram_config();
+	cfg.mel_log = 'log10';
+	cfg.top_db = 8.0;
+	cfg.mmax_coef = 0; % Zero locks mmax to the found peak
+	cfg.dynamic_mmax = true;
+	cfg.remove_dc_offset = false;
+	cfg.enable_vad = true;
+	cfg.update_controls = true;
 end
 
 function cfg = get_mel_spectrogram_config()
