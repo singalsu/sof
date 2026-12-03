@@ -21,7 +21,7 @@ Wraps WebRTC's Acoustic Echo Cancellation algorithms behind the SOF `module_inte
   - **Fast Ooura RDFT**: 128-point split-radix real discrete Fourier transform replacing generic recursive FFTs.
   - **Branchless Soft-Float**: Fast mantissa seed lookup + Newton-Raphson iterations (`FastFloatSqrt`, `FastFloatDiv`).
   - **Zero Heap Allocations**: All frame buffers and filter states pre-allocated in static DSP heap during initialization.
-- **Cycle Telemetry**: Built-in microsecond cycle telemetry (`CONFIG_WEBRTC_AEC_PERF_TELEMETRY`) outputting real-time phase breakdowns (`[AEC3_P1]`, `[AEC3_P2]`).
+- **Cycle Telemetry**: Built-in microsecond cycle telemetry (`CONFIG_WEBRTC_AEC_PERF_TELEMETRY`) outputting real-time phase breakdowns (`[AEC3_P1]`, `[AEC3_P2]`), and a 1 s AEC3 trace of the delay estimate, ERL, ERLE and maximum frame load.
 
 ---
 
@@ -122,6 +122,8 @@ CONFIG_WEBRTC_AEC_SUPPRESSION_LEVEL=1
 | `CONFIG_WEBRTC_AEC_SUPPRESSION_LEVEL` | 1 | int (`0` - `2`) | AECm comfort-noise suppression level |
 | `CONFIG_WEBRTC_AEC_SAMPLE_RATE_HZ` | 16000 | int (`8000`, `16000`) | Native AEC processing rate (32/48 kHz resampled) |
 | `CONFIG_WEBRTC_AEC_DELAY_MS` | 0 (Float), 20 | int (`0` - `15` Float, `0` - `500`) | Nominal echo path / soundcard buffer delay in ms; for Float the reference to echo delay, must not exceed the real delay |
+| `CONFIG_WEBRTC_AEC_MIC_DELAY_MS` | 8 | int (`0` - `20`, Float and AEC3) | Microphone delay to keep the echo after the reference, AEC3 fixed capture delay |
+| `CONFIG_WEBRTC_AEC_ERLE_TRACE` | n | bool (Float and AEC3) | 1 s ERLE, mic and reference level trace over far-end active frames; AEC3 with linear output reports the linear filter ERLE |
 | `CONFIG_WEBRTC_AEC_REF_GAIN` | 16 | int (`1` - `256`) | Float AEC linear gain on the reference, speeds up convergence |
 | `CONFIG_WEBRTC_AEC_DELAY_DEBUG` | n | bool | Float AEC delay estimate and level trace every 5 s |
 | `CONFIG_WEBRTC_AEC_STEREO_DOWNMIX_REF` | n | bool | Downmix multi-channel reference to mono before AEC |
@@ -129,7 +131,11 @@ CONFIG_WEBRTC_AEC_SUPPRESSION_LEVEL=1
 | `CONFIG_WEBRTC_AEC_AEC3_EXTERNAL_DELAY_EST` | n | bool (AEC3) | Lock AEC3 to `WEBRTC_AEC_DELAY_MS` instead of matched filter |
 | `CONFIG_WEBRTC_AEC_AEC3_FILTER_BLOCKS` | 12 | int (`1` - `30`, AEC3) | AEC3 refined/coarse adaptive filter length in 4 ms blocks |
 | `CONFIG_WEBRTC_AEC_AEC3_HW_FPU` | n | bool (AEC3) | Build AEC3 with hardware FPU instructions instead of soft-float |
+| `CONFIG_WEBRTC_AEC_AEC3_ARENA_SIZE` | 0 | int (bytes, AEC3) | Create AEC3 into one block allocated in prepare, to fail with -ENOMEM instead of a DSP panic, 0 to allocate from the heap |
 | `CONFIG_WEBRTC_AEC_AEC3_COARSE_FILTER` | y | bool (AEC3) | Enable AEC3 coarse filter output fallback |
+| `CONFIG_WEBRTC_AEC_AEC3_COARSE_FILTER_BLOCKS` | 0 | int (`0` - `30`, AEC3) | AEC3 coarse filter length in 4 ms blocks, 0 for the refined filter length |
+| `CONFIG_WEBRTC_AEC_AEC3_LINEAR_OUTPUT` | n | bool (AEC3) | Output the linear filter result and skip the residual echo suppressor, 16 kHz only |
+| `CONFIG_WEBRTC_AEC_AEC3_ADAPT_RATE_PCT` | 100 | int (`10` - `100`, AEC3) | Converged state coarse filter step and refined filter leakage in percent |
 | `CONFIG_WEBRTC_AEC_DELAY_AGNOSTIC` | n | bool (Float) | Enable signal-based delay estimation and extended filter |
 
 ---
